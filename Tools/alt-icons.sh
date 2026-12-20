@@ -77,7 +77,7 @@ patch_ipa() {
     [ -n "$app" ] || { echo "[alt-icons] no .app in $ipa" >&2; return 1; }
     patch_app "$app"
     rm -f "$abs"
-    ( cd "$tmp" && zip -qry "$abs" Payload )
+    ( cd "$tmp" && zip -qyr "$abs" . )
 }
 
 build

@@ -197,7 +197,7 @@ jobs:
           cp -R "$OPENSPOTIFY_APPEX" "Payload/Spotify.app/PlugIns/OpenSpotifySafariExtension.appex"
 
           rm -f "$(basename "$OUT_IPA")"
-          zip -qry "$(basename "$OUT_IPA")" Payload
+          zip -qyr "$(basename "$OUT_IPA")" .
           rm -rf Payload
 
       # NOTE: Removed the post-injection ipapatch step.
@@ -206,18 +206,8 @@ jobs:
       - name: Strip Watch app (if any survived)
         if: ${{ inputs.ipa_url != '' }}
         run: |
-          cd "$(dirname "$OUT_IPA")"
-          rm -rf Payload
-          unzip -q "$(basename "$OUT_IPA")"
-          if [ -d "Payload/Spotify.app/com.apple.WatchPlaceholder" ]; then
-            rm -rf Payload/Spotify.app/com.apple.WatchPlaceholder
-          fi
-          if [ -d "Payload/Spotify.app/Watch" ]; then
-            rm -rf Payload/Spotify.app/Watch
-          fi
-          rm -f "$(basename "$OUT_IPA")"
-          zip -qry "$(basename "$OUT_IPA")" Payload
-          rm -rf Payload
+          chmod +x "$GITHUB_WORKSPACE/Tools/strip-watch.sh"
+          "$GITHUB_WORKSPACE/Tools/strip-watch.sh" "$OUT_IPA"
           
       - name: Stage alternate app icons
         if: ${{ inputs.ipa_url != '' }}

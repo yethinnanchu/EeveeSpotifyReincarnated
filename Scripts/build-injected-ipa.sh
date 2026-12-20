@@ -79,6 +79,8 @@ if [ "$VARIANT" = "patched" ]; then
     color "4/6  ipapatch LC-inject zxPluginsInject (patched)"
     chmod +x Tools/build-zxpi.sh
     Tools/build-zxpi.sh >/dev/null
+    chmod +x Tools/strip-watch.sh
+    Tools/strip-watch.sh "$OUT"
     ipapatch --input "$OUT" --inplace --noconfirm --dylib packages/zxPluginsInject.dylib
 
     color "5/6  add Pixie download manager (patched)"

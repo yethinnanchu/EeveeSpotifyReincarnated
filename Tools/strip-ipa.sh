@@ -39,6 +39,6 @@ leftover=$(
 
 # zip -u doesn't reliably drop removed entries — rebuild fresh.
 rm -f "$IPA_ABS"
-( cd "$WORK" && zip -qry "$IPA_ABS" Payload )
+( cd "$WORK" && zip -qyr "$IPA_ABS" . )
 
 echo "stripped: $IPA_ABS"

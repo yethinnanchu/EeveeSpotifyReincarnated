@@ -71,13 +71,12 @@ rm -f "$OUT_IPA"
 cyan -i "$VANILLA_IPA" -o "$OUT_IPA" -f "${INJECT[@]}" -c 9 -m 15.0 -du
 
 color "6/8  ipapatch LC-inject zxPluginsInject"
+chmod +x Tools/strip-watch.sh
+Tools/strip-watch.sh "$OUT_IPA"
 ipapatch --input "$OUT_IPA" --inplace --noconfirm --dylib packages/zxPluginsInject.dylib
 LYRICS_IPA="${OUT_IPA%.ipa}.offline-lyrics.ipa"
 python3 NativeDownloads/tools/package_lyrics_viewer.py "$OUT_IPA" --output "$LYRICS_IPA"
 mv -f "$LYRICS_IPA" "$OUT_IPA"
-
-# Belt-and-suspenders: cyan -du strips appex/Watch but verify.
-zip -d "$OUT_IPA" "Payload/Spotify.app/Watch*" "Watch*" 2>/dev/null || true
 
 color "7/8  stage alternate app icons"
 # Copies Assets/AppIcon/*.png into Spotify.app and registers each stem under

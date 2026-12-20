@@ -118,28 +118,27 @@ jobs:
 
       - name: Inject OpeninSafariSpotify into base IPA & strip Watch app
         run: |
-          cd "$(dirname "$OUT_IPA")"
+          IPA_PATH="$GITHUB_WORKSPACE/$OUT_IPA"
+          cd "$(dirname "$IPA_PATH")"
           rm -rf Payload
           
-          unzip -q "$(basename "$OUT_IPA")"
+          unzip -q "$(basename "$IPA_PATH")"
           mkdir -p "Payload/Spotify.app/PlugIns"
           rm -rf "Payload/Spotify.app/PlugIns/OpenSpotifySafariExtension.appex"
           cp -R "$OPENSPOTIFY_APPEX" "Payload/Spotify.app/PlugIns/OpenSpotifySafariExtension.appex"
-          
-          if [ -d "Payload/Spotify.app/com.apple.WatchPlaceholder" ]; then
-            rm -rf Payload/Spotify.app/com.apple.WatchPlaceholder
-          fi
-          if [ -d "Payload/Spotify.app/Watch" ]; then
-            rm -rf Payload/Spotify.app/Watch
-          fi
-          
-          zip -qry "$(basename "$OUT_IPA")" Payload
+          rm -f "$(basename "$IPA_PATH")"
+          zip -qyr "$(basename "$IPA_PATH")" .
           rm -rf Payload
+
+          chmod +x "$GITHUB_WORKSPACE/Tools/strip-watch.sh"
+          "$GITHUB_WORKSPACE/Tools/strip-watch.sh" "$IPA_PATH"
 
       - name: Create Patched Duplicate & LC-inject zxPluginsInject
         run: |
           PATCHED_OUT="${OUT_IPA%.ipa}-patched.ipa"
           cp "$OUT_IPA" "$PATCHED_OUT"
+          chmod +x "$GITHUB_WORKSPACE/Tools/strip-watch.sh"
+          "$GITHUB_WORKSPACE/Tools/strip-watch.sh" "$PATCHED_OUT"
           ipapatch --input "$PATCHED_OUT" --inplace --noconfirm \
                    --dylib packages/zxPluginsInject.dylib
           echo "PATCHED_IPA=$PATCHED_OUT" >> $GITHUB_ENV
